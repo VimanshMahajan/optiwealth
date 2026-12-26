@@ -18,6 +18,23 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+api.interceptors.response.use(
+    (response) => response,
+    (error: unknown) => {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            const isAuthRequest = error.config?.url?.startsWith("/auth/");
+            if (!isAuthRequest) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                if (window.location.pathname !== "/login") {
+                    window.location.replace("/login");
+                }
+            }
+        }
+        return Promise.reject(error);
+    },
+);
+
 export default api;
 
 export const searchSymbols = async (query: string, limit = 20): Promise<string[]> => {
